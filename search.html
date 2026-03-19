@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Search Results - AchillesFlix</title>
+    <meta name="theme-color" content="#e50914">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="AchillesFlix">
+    <link rel="manifest" href="manifest.json">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="container">
+            <div class="logo">
+                <a href="index.html">AchillesFlix</a>
+            </div>
+            <div class="search-bar">
+                <input type="text" id="searchInput" placeholder="Search movies...">
+                <button id="searchBtn">Search</button>
+            </div>
+            <nav class="nav">
+                <a href="index.html">Home</a>
+                <a href="index.html#categories">Categories</a>
+                <a href="index.html#">Trending</a>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Search Results Section -->
+    <section class="search-results" id="searchResults">
+        <div class="container">
+            <h2 id="searchTitle">Search Results</h2>
+            <div class="movies-grid" id="searchResultsGrid">
+                <!-- Search results will be loaded here via JavaScript -->
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2024 AchillesFlix. All rights reserved.</p>
+            <p>This is a demo site for educational purposes.</p>
+        </div>
+    </footer>
+
+    <script src="js/data.js"></script>
+    <script src="js/main.js"></script>
+    <script src="js/search.js"></script>
+    <script>
+        // Override displaySearchResults for search.html
+        document.addEventListener('DOMContentLoaded', function() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const searchQuery = urlParams.get('q');
+            
+            if (searchQuery) {
+                // Use textContent for safe assignment (prevents XSS)
+                document.getElementById('searchInput').value = searchQuery;
+                document.getElementById('searchTitle').textContent = 'Search Results for "' + searchQuery + '"';
+                
+                const results = searchMovies(searchQuery);
+                const container = document.getElementById('searchResultsGrid');
+                
+                if (results.length === 0) {
+                    container.innerHTML = `
+                        <div class="no-results" style="grid-column: 1 / -1;">
+                            <h3>No results found</h3>
+                            <p>Try searching for something else</p>
+                        </div>
+                    `;
+                } else {
+                    // Use createMovieCard from main.js which has XSS protection
+                    container.innerHTML = results.map(movie => createMovieCard(movie)).join('');
+                }
+            }
+        });
+    </script>
+    <script>
+        // Register Service Worker for PWA
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('/sw.js')
+                    .then((registration) => {
+                        console.log('PWA: Service Worker registered with scope:', registration.scope);
+                    })
+                    .catch((error) => {
+                        console.log('PWA: Service Worker registration failed:', error);
+                    });
+            });
+        }
+    </script>
+</body>
+</html>
